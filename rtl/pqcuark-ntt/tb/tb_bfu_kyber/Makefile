@@ -16,10 +16,10 @@
 # Makefile
 
 # defaults
-SIM ?= questa 
+SIM ?= questa
 TOPLEVEL_LANG ?= verilog
 INCLUDE ?= ../../includes
-SRC_TOP = ../../src
+SRC_TOP = ../../rtl
 VERILOG_SOURCES +=  $(SRC_TOP)/mont_reduction/montgomery_kyber.sv \
 					$(SRC_TOP)/mont_reduction/montgomery_dilithium.sv \
 					$(SRC_TOP)/mont_reduction/bfu_modred.sv \
@@ -29,15 +29,12 @@ VERILOG_SOURCES +=  $(SRC_TOP)/mont_reduction/montgomery_kyber.sv \
 					$(SRC_TOP)/multiplier/bfu_multiplier.sv \
 					$(INCLUDE)/pqcuark-common/pipe_queue.sv \
 					$(SRC_TOP)/twiddle_factor_rom/zetas_sram.sv \
-					$(SRC_TOP)/twiddle_factor_rom/IN22FDX_S1P_BFRG_W00320B032M08C128.v \
-					$(SRC_TOP)/twiddle_factor_rom/MBH_MSBL_IN22FDX_S1P_BFRG_W00320B032M08C128.v \
-					$(SRC_TOP)/twiddle_factor_rom/MBH_ZSBL_IN22FDX_S1P_BFRG_W00320B032M08C128.v \
 					$(SRC_TOP)/add_sub_32bit.sv \
 					$(SRC_TOP)/bfu_top.sv
 
-ZETAS_ROM_FILE=$(SRC_TOP)/rtl/twiddle_factor_rom/zetas.hex
-ZETAS_KYBER_ROM_FILE=$(SRC_TOP)/rtl/twiddle_factor_rom/zetas_kyber.hex
-ZETAS_DILITHIUM_ROM_FILE=$(SRC_TOP)/rtl/twiddle_factor_rom/zetas_dilithium.hex
+ZETAS_ROM_FILE=$(SRC_TOP)/twiddle_factor_rom/zetas.hex
+ZETAS_KYBER_ROM_FILE=$(SRC_TOP)/twiddle_factor_rom/zetas_kyber.hex
+ZETAS_DILITHIUM_ROM_FILE=$(SRC_TOP)/twiddle_factor_rom/zetas_dilithium.hex
 
 # use VHDL_SOURCES for VHDL files
 VSIM_ARGS += -pli "$(shell cocotb-config --lib-dir)/libcocotbvpi_modelsim.so"
@@ -47,7 +44,7 @@ COCOTB_TOPLEVEL = bfu_top
 TOPLEVEL=bfu_top
 
 ifeq ($(SIM), verilator)
-VERILOG_SOURCES += $(SRC_TOP)/rtl/twiddle_factor_rom/zetas_rom.sv
+VERILOG_SOURCES += $(SRC_TOP)/twiddle_factor_rom/zetas_rom.sv
 EXTRA_ARGS += --trace -DZETAS_KYBER_ROM_FILE="\"$(ZETAS_KYBER_ROM_FILE)\"" -DZETAS_DILITHIUM_ROM_FILE="\"$(ZETAS_DILITHIUM_ROM_FILE)\"" 
 SIM_ARGS += +trace_file=dump.vcd
 else

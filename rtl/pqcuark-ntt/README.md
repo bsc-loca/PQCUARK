@@ -11,7 +11,7 @@ Pipelined Butterfly Functional Unit (BFU) for Number Theoretic Transform (NTT) a
 
 ## Repository layout
 
-- `src/rtl` RTL sources for arithmetic units, ROM/SRAM, and pipelines
+- `rtl` RTL sources for arithmetic units, ROM/SRAM, and pipelines
 - `tb` Cocotb-based testbenches (Kyber, Dilithium, multiplier, reduction)
 - `scripts` Lint scripts (SpyGlass)
 - `filelist.f` RTL file list for lint/synthesis
@@ -21,7 +21,7 @@ Pipelined Butterfly Functional Unit (BFU) for Number Theoretic Transform (NTT) a
 Kyber BFU tests (Questa or Verilator):
 
 ```bash
-cd rtl/src/pqcuark-ntt/tb/tb_bfu_kyber
+cd rtl/pqcuark-ntt/tb/tb_bfu_kyber
 make SIM=questa
 # or
 make SIM=verilator
@@ -30,27 +30,27 @@ make SIM=verilator
 Dilithium BFU tests:
 
 ```bash
-cd rtl/src/pqcuark-ntt/tb/tb_bfu_dilithium
+cd rtl/pqcuark-ntt/tb/tb_bfu_dilithium
 make SIM=questa
 ```
 
 Notes:
 - Requires `cocotb` and a supported simulator (Questa or Verilator).
-- Verilator uses `zetas_rom.sv`; Questa flow uses SRAM macros via `+define+ZETAS_SRAM`.
+- Verilator uses `zetas_rom.sv`. The Questa flow selects the generic `zetas_sram.sv` model with `+define+ZETAS_SRAM`.
 
 ## Lint (SpyGlass)
 
 ```bash
-cd rtl/src/pqcuark-ntt
+cd rtl/pqcuark-ntt
 ./scripts/lint_spyglass.sh
 ```
 
 ## Twiddle factor data
 
-Twiddle hex files live in `src/rtl/twiddle_factor_rom`. To regenerate:
+Twiddle hex files live in `rtl/twiddle_factor_rom`. To regenerate:
 
 ```bash
-cd rtl/src/pqcuark-ntt/src/rtl/twiddle_factor_rom
+cd rtl/pqcuark-ntt/rtl/twiddle_factor_rom
 python3 gen_hex.py
 ```
 
@@ -67,4 +67,4 @@ This updates:
 - twiddle addressing: `zeta_addr_i` (+ optional SRAM write)
 - valid/flush control and pipelined outputs
 
-Refer to `src/rtl/bfu_top.sv` for signal timing and pipeline behavior.
+Refer to `rtl/bfu_top.sv` for signal timing and pipeline behavior.

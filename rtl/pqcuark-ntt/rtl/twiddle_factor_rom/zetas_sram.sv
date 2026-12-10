@@ -61,53 +61,35 @@ module zetas_sram #(
 
     assign addrIn = (selKD_i) ? ({2'b0, addr_i[ADDR_WIDTH-1:1]}) : addr_i + ADDR_WIDTH'('d64);
 
-    // Define SRAM with Dilithium Zetas array (SYNTHESIZABLE)
-    `ifdef SYNTHESIS_22NM 
-        MBH_ZSBL_IN22FDX_S1P_BFRG_W00320B032M08C128 u_sram (
-            .clk(clk_i),
-            .cen(~valid_i),
-            .rdwen(~rdwen_i),
-            .deepsleep(1'b0),
-            .powergate(1'b0),
-            .a(addrIn),
-            .d(data_i),
-            .bw(32'hFFFFFFFF),
-            .q(dataOut)
-        );
-    `else
-        logic signed [DATA_WIDTH-1:0] sram_array_d [0:319];
-        logic signed [DATA_WIDTH-1:0] sram_array_q [0:319];
-        logic selKD_q;
-        logic [ADDR_WIDTH:0] addr;
+    logic signed [DATA_WIDTH-1:0] sram_array_d [0:319];
+    logic signed [DATA_WIDTH-1:0] sram_array_q [0:319];
+    logic selKD_q;
+    logic [ADDR_WIDTH:0] addr;
 
-        always_comb begin
-            sram_array_d = sram_array_q;
-            if (rdwen_i && valid_i) begin
-                sram_array_d[addrIn] = data_i;
-            end
+    always_comb begin
+        sram_array_d = sram_array_q;
+        if (rdwen_i && valid_i) begin
+            sram_array_d[addrIn] = data_i;
         end
+    end
 
-        always_ff @(posedge clk_i or negedge rstn_i) begin
-            if (!rstn_i) begin
-                validOut <= 1'b0;
-                addr <= '0;
-                selKD_q <= 1'b0;
-                for (int i = 0; i < 320; i++) begin
-                    sram_array_q[i] <= '0;
-                end
-            end else begin
-                validOut <= valid_i && ~rdwen_i;
-                selKD_q <= selKD_i;
-                addr <= addrIn;
-                sram_array_q <= sram_array_d;
+    always_ff @(posedge clk_i or negedge rstn_i) begin
+        if (!rstn_i) begin
+            validOut <= 1'b0;
+            addr <= '0;
+            selKD_q <= 1'b0;
+            for (int i = 0; i < 320; i++) begin
+                sram_array_q[i] <= '0;
             end
+        end else begin
+            validOut <= valid_i && ~rdwen_i;
+            selKD_q <= selKD_i;
+            addr <= addrIn;
+            sram_array_q <= sram_array_d;
         end
+    end
 
-        assign dataOut = (selKD_q) ? {sram_array_q[addr][15:0], sram_array_q[addr][15:0]} : sram_array_q[addr];
-        // initial begin
-        //     $readmemh("/users/xcarril/pqcuark_ntt/src/rtl/twiddle_factor_rom/zetas.hex", rom_array);
-        // end
-    `endif
+    assign dataOut = (selKD_q) ? {sram_array_q[addr][15:0], sram_array_q[addr][15:0]} : sram_array_q[addr];
 
     assign data_o = (validOut) ? dataOut : '0;
 
